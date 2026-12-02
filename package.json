@@ -1,22 +1,11 @@
 {
-  "name": "gestion-academica-rest",
+  "name": "gestion-academica",
   "version": "1.0.0",
-  "description": "Aplicación web cliente (HTML, CSS, JS) que consume una API REST simulada con json-server aplicando separación de capas.",
-  "private": true,
+  "description": "Cliente web para consumir API REST con json-server",
   "scripts": {
-    "server": "json-server db.json --port 3000 --static ./public",
-    "start": "json-server db.json --port 3000 --static ./public"
+    "server": "json-server db.json --port 3000 --static ./public"
   },
-  "keywords": [
-    "rest-api",
-    "json-server",
-    "fetch",
-    "html5",
-    "css3",
-    "javascript"
-  ],
-  "license": "MIT",
   "devDependencies": {
-    "json-server": "^1.0.0-beta.15"
+    "json-server": "^1.0.0-beta.3"
   }
 }

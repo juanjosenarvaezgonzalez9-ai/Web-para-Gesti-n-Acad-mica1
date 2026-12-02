@@ -1,42 +1,19 @@
-const URL_BASE = 'http://localhost:3000';
+const API = 'http://localhost:3000';
 
-async function hacerPeticion(endpoint, metodo = 'GET', cuerpo = null) {
-  const config = {
-    method: metodo,
-    headers: { Accept: 'application/json' }
-  };
-
-  if (cuerpo) {
-    config.headers['Content-Type'] = 'application/json';
-    config.body = JSON.stringify(cuerpo);
-  }
-
-  let res;
-  try {
-    res = await fetch(URL_BASE + endpoint, config);
-  } catch (err) {
-    throw {
-      status: 0,
-      statusText: 'Error de red',
-      mensaje: 'No hay conexión con json-server en el puerto 3000'
-    };
-  }
-
-  let data = null;
-  const contentType = res.headers.get('content-type') || '';
-  if (contentType.includes('application/json')) {
-    data = await res.json();
-  }
+async function consultar(ruta, opciones = {}) {
+  const res = await fetch(API + ruta, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opciones
+  });
 
   if (!res.ok) {
-    throw {
-      status: res.status,
-      statusText: res.statusText || 'Error',
-      endpoint,
-      mensaje: res.status === 404 ? `No se encontró el recurso ${endpoint}` : `Error en ${metodo} ${endpoint}`
-    };
+    const error = new Error(res.status === 404 ? 'Recurso no encontrado' : 'Error en la petición');
+    error.status = res.status;
+    error.statusText = res.statusText || 'Error';
+    throw error;
   }
 
+  const data = await res.json();
   return {
     status: res.status,
     statusText: res.statusText || 'OK',
@@ -45,45 +22,56 @@ async function hacerPeticion(endpoint, metodo = 'GET', cuerpo = null) {
 }
 
 export function getAprendices() {
-  return hacerPeticion('/aprendices');
+  return consultar('/aprendices');
 }
 
-export function postAprendiz(aprendiz) {
-  return hacerPeticion('/aprendices', 'POST', aprendiz);
+export function crearAprendiz(aprendiz) {
+  return consultar('/aprendices', {
+    method: 'POST',
+    body: JSON.stringify(aprendiz)
+  });
 }
 
-export function patchEstadoAprendiz(id, estado) {
-  return hacerPeticion(`/aprendices/${id}`, 'PATCH', { estado });
+export function cambiarEstadoAprendiz(id, estado) {
+  return consultar(`/aprendices/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ estado })
+  });
 }
 
-export function deleteAprendiz(id) {
-  return hacerPeticion(`/aprendices/${id}`, 'DELETE');
+export function borrarAprendiz(id) {
+  return consultar(`/aprendices/${id}`, {
+    method: 'DELETE'
+  });
 }
 
 export function getProgramas() {
-  return hacerPeticion('/programas');
+  return consultar('/programas');
 }
 
 export function getCursos() {
-  return hacerPeticion('/cursos');
+  return consultar('/cursos');
 }
 
 export function getInstructores() {
-  return hacerPeticion('/instructores');
+  return consultar('/instructores');
 }
 
 export function getMatriculas() {
-  return hacerPeticion('/matriculas');
+  return consultar('/matriculas');
 }
 
-export function postMatricula(matricula) {
-  return hacerPeticion('/matriculas', 'POST', matricula);
+export function crearMatricula(matricula) {
+  return consultar('/matriculas', {
+    method: 'POST',
+    body: JSON.stringify(matricula)
+  });
 }
 
 export function getCalificaciones() {
-  return hacerPeticion('/calificaciones');
+  return consultar('/calificaciones');
 }
 
-export function getPorId(coleccion, id) {
-  return hacerPeticion(`/${coleccion}/${id}`);
+export function buscarPorId(coleccion, id) {
+  return consultar(`/${coleccion}/${id}`);
 }

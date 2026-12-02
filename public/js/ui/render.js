@@ -1,168 +1,141 @@
-export function mostrarEstado(tipo, texto) {
-  const box = document.getElementById('estado-http');
-  box.hidden = false;
-  box.className = `mensaje ${tipo === 'error' ? 'mensaje-error' : 'mensaje-ok'}`;
-  box.textContent = texto;
+export function mostrarMensaje(texto, esError = false) {
+  const div = document.getElementById('estado-http');
+  div.hidden = false;
+  div.className = esError ? 'mensaje mensaje-error' : 'mensaje mensaje-ok';
+  div.textContent = texto;
 }
 
-export function pintarAprendices(lista) {
+export function mostrarAprendices(aprendices) {
   const tbody = document.getElementById('lista-aprendices');
-  tbody.innerHTML = '';
 
-  if (lista.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5">No hay registros.</td></tr>';
+  if (aprendices.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5">No hay aprendices registrados.</td></tr>';
     return;
   }
 
-  lista.forEach((item) => {
-    const tr = document.createElement('tr');
-    const activo = item.estado === 'Activo';
-    const nombre = `${item.nombres} ${item.apellidos}`;
+  let html = '';
+  for (const a of aprendices) {
+    const activo = a.estado === 'Activo';
+    const nombre = `${a.nombres} ${a.apellidos}`;
 
-    tr.innerHTML = `
-      <td></td>
-      <td></td>
-      <td></td>
-      <td><span class="${activo ? 'tag-activo' : 'tag-inactivo'}"></span></td>
-      <td>
-        <button type="button" class="btn-gris btn-sm" data-accion="estado" data-id="${item.id}" data-estado="${item.estado}">
-          ${activo ? 'Inactivar' : 'Activar'}
-        </button>
-        <button type="button" class="btn-rojo btn-sm" data-accion="borrar" data-id="${item.id}" data-nombre="${nombre}">
-          Eliminar
-        </button>
-      </td>
+    html += `
+      <tr>
+        <td>${a.documento}</td>
+        <td>${nombre}</td>
+        <td>${a.ciudad}</td>
+        <td><span class="${activo ? 'tag-activo' : 'tag-inactivo'}">${a.estado}</span></td>
+        <td>
+          <button type="button" class="btn-gris btn-sm" data-accion="estado" data-id="${a.id}" data-estado="${a.estado}">
+            ${activo ? 'Inactivar' : 'Activar'}
+          </button>
+          <button type="button" class="btn-rojo btn-sm" data-accion="borrar" data-id="${a.id}" data-nombre="${nombre}">
+            Eliminar
+          </button>
+        </td>
+      </tr>
     `;
-
-    tr.children[0].textContent = item.documento;
-    tr.children[1].textContent = nombre;
-    tr.children[2].textContent = item.ciudad;
-    tr.children[3].firstElementChild.textContent = item.estado;
-    tbody.appendChild(tr);
-  });
+  }
+  tbody.innerHTML = html;
 }
 
-export function pintarProgramas(lista) {
+export function mostrarProgramas(programas) {
   const tbody = document.getElementById('lista-programas');
-  tbody.innerHTML = '';
+  let html = '';
 
-  if (lista.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5">No hay programas.</td></tr>';
-    return;
-  }
-
-  lista.forEach((p) => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td><span class="${p.estado ? 'tag-activo' : 'tag-inactivo'}"></span></td>
+  for (const p of programas) {
+    html += `
+      <tr>
+        <td>${p.codigo}</td>
+        <td>${p.nombre}</td>
+        <td>${p.nivel}</td>
+        <td>${p.duracion} meses</td>
+        <td><span class="${p.estado ? 'tag-activo' : 'tag-inactivo'}">${p.estado ? 'Activo' : 'Inactivo'}</span></td>
+      </tr>
     `;
-    tr.children[0].textContent = p.codigo;
-    tr.children[1].textContent = p.nombre;
-    tr.children[2].textContent = p.nivel;
-    tr.children[3].textContent = `${p.duracion} meses`;
-    tr.children[4].firstElementChild.textContent = p.estado ? 'Activo' : 'Inactivo';
-    tbody.appendChild(tr);
-  });
+  }
+  tbody.innerHTML = html || '<tr><td colspan="5">No hay programas.</td></tr>';
 }
 
-export function pintarCursos(cursos, instructores) {
+export function mostrarCursos(cursos, instructores) {
   const tbody = document.getElementById('lista-cursos');
-  tbody.innerHTML = '';
+  let html = '';
 
-  if (cursos.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5">No hay cursos.</td></tr>';
-    return;
-  }
-
-  cursos.forEach((c) => {
+  for (const c of cursos) {
     const inst = instructores.find((i) => String(i.id) === String(c.instructorId));
-    const tr = document.createElement('tr');
-    tr.innerHTML = '<td></td><td></td><td></td><td></td><td></td>';
-    tr.children[0].textContent = c.nombre;
-    tr.children[1].textContent = c.descripcion;
-    tr.children[2].textContent = `${c.horas} horas`;
-    tr.children[3].textContent = inst ? `${inst.nombres} ${inst.apellidos}` : 'Sin asignar';
-    tr.children[4].textContent = c.estado;
-    tbody.appendChild(tr);
-  });
-}
+    const nombreInst = inst ? `${inst.nombres} ${inst.apellidos}` : 'Sin asignar';
 
-export function llenarSelects(aprendices, cursos) {
-  const selAprendiz = document.getElementById('aprendizId');
-  const selCurso = document.getElementById('cursoId');
-
-  selAprendiz.innerHTML = '<option value="">Seleccione...</option>';
-  aprendices.forEach((a) => {
-    const opt = document.createElement('option');
-    opt.value = a.id;
-    opt.textContent = `${a.documento} - ${a.nombres} ${a.apellidos}`;
-    selAprendiz.appendChild(opt);
-  });
-
-  selCurso.innerHTML = '<option value="">Seleccione...</option>';
-  cursos.forEach((c) => {
-    const opt = document.createElement('option');
-    opt.value = c.id;
-    opt.textContent = `${c.nombre} (${c.horas} h)`;
-    selCurso.appendChild(opt);
-  });
-}
-
-export function pintarMatriculas(matriculas, aprendices, cursos) {
-  const tbody = document.getElementById('lista-matriculas');
-  tbody.innerHTML = '';
-
-  if (matriculas.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5">No hay matrículas.</td></tr>';
-    return;
+    html += `
+      <tr>
+        <td>${c.nombre}</td>
+        <td>${c.descripcion}</td>
+        <td>${c.horas} horas</td>
+        <td>${nombreInst}</td>
+        <td>${c.estado}</td>
+      </tr>
+    `;
   }
+  tbody.innerHTML = html || '<tr><td colspan="5">No hay cursos.</td></tr>';
+}
 
-  matriculas.forEach((m) => {
+export function cargarSelectsMatricula(aprendices, cursos) {
+  const selectAprendiz = document.getElementById('aprendizId');
+  const selectCurso = document.getElementById('cursoId');
+
+  let opcionesAprendiz = '<option value="">Seleccione un aprendiz</option>';
+  for (const a of aprendices) {
+    opcionesAprendiz += `<option value="${a.id}">${a.documento} - ${a.nombres} ${a.apellidos}</option>`;
+  }
+  selectAprendiz.innerHTML = opcionesAprendiz;
+
+  let opcionesCurso = '<option value="">Seleccione un curso</option>';
+  for (const c of cursos) {
+    opcionesCurso += `<option value="${c.id}">${c.nombre} (${c.horas} h)</option>`;
+  }
+  selectCurso.innerHTML = opcionesCurso;
+}
+
+export function mostrarMatriculas(matriculas, aprendices, cursos) {
+  const tbody = document.getElementById('lista-matriculas');
+  let html = '';
+
+  for (const m of matriculas) {
     const apr = aprendices.find((a) => String(a.id) === String(m.aprendizId));
     const cur = cursos.find((c) => String(c.id) === String(m.cursoId));
-    const tr = document.createElement('tr');
-    tr.innerHTML = '<td></td><td></td><td></td><td></td><td></td>';
-    tr.children[0].textContent = m.id;
-    tr.children[1].textContent = apr ? `${apr.nombres} ${apr.apellidos}` : `ID ${m.aprendizId}`;
-    tr.children[2].textContent = cur ? cur.nombre : `ID ${m.cursoId}`;
-    tr.children[3].textContent = m.fechaMatricula;
-    tr.children[4].textContent = m.estado;
-    tbody.appendChild(tr);
-  });
+
+    html += `
+      <tr>
+        <td>${m.id}</td>
+        <td>${apr ? `${apr.nombres} ${apr.apellidos}` : m.aprendizId}</td>
+        <td>${cur ? cur.nombre : m.cursoId}</td>
+        <td>${m.fechaMatricula}</td>
+        <td>${m.estado}</td>
+      </tr>
+    `;
+  }
+  tbody.innerHTML = html || '<tr><td colspan="5">No hay matrículas.</td></tr>';
 }
 
-export function pintarNotas(notas, matriculas, aprendices, cursos) {
+export function mostrarCalificaciones(notas, matriculas, aprendices, cursos) {
   const tbody = document.getElementById('lista-notas');
-  tbody.innerHTML = '';
+  let html = '';
 
-  if (notas.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6">No hay calificaciones.</td></tr>';
-    return;
-  }
-
-  notas.forEach((n) => {
+  for (const n of notas) {
     const valor = Number(n.nota);
     const baja = valor < 3.0;
     const mat = matriculas.find((m) => String(m.id) === String(n.matriculaId));
     const apr = mat ? aprendices.find((a) => String(a.id) === String(mat.aprendizId)) : null;
     const cur = mat ? cursos.find((c) => String(c.id) === String(mat.cursoId)) : null;
 
-    const tr = document.createElement('tr');
-    if (baja) {
-      tr.className = 'fila-baja';
-    }
-
-    tr.innerHTML = `<td></td><td></td><td></td><td class="${baja ? 'texto-baja' : ''}"></td><td></td><td></td>`;
-    tr.children[0].textContent = `#${n.matriculaId}`;
-    tr.children[1].textContent = apr ? `${apr.nombres} ${apr.apellidos}` : 'No asociado';
-    tr.children[2].textContent = cur ? cur.nombre : 'No asociado';
-    tr.children[3].textContent = valor.toFixed(1);
-    tr.children[4].textContent = n.observacion;
-    tr.children[5].textContent = n.fecha;
-    tbody.appendChild(tr);
-  });
+    html += `
+      <tr class="${baja ? 'fila-baja' : ''}">
+        <td>#${n.matriculaId}</td>
+        <td>${apr ? `${apr.nombres} ${apr.apellidos}` : 'Sin datos'}</td>
+        <td>${cur ? cur.nombre : 'Sin datos'}</td>
+        <td class="${baja ? 'texto-baja' : ''}">${valor.toFixed(1)}</td>
+        <td>${n.observacion}</td>
+        <td>${n.fecha}</td>
+      </tr>
+    `;
+  }
+  tbody.innerHTML = html || '<tr><td colspan="6">No hay calificaciones.</td></tr>';
 }
