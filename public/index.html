@@ -3,82 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistema de Gestión Académica</title>
+  <title>Gestión Académica</title>
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <header class="encabezado">
-    <div class="contenedor encabezado-contenido">
+  <header>
+    <div class="wrapper header-bar">
       <h1>Gestión Académica</h1>
-      <nav class="menu">
-        <button class="menu-btn activo" data-seccion="aprendices">Aprendices</button>
-        <button class="menu-btn" data-seccion="oferta">Oferta Académica</button>
-        <button class="menu-btn" data-seccion="matriculas">Matrículas</button>
-        <button class="menu-btn" data-seccion="calificaciones">Calificaciones</button>
-        <button class="menu-btn" data-seccion="pruebas">Prueba 404</button>
+      <nav>
+        <button class="nav-btn active" data-tab="aprendices">Aprendices</button>
+        <button class="nav-btn" data-tab="oferta">Oferta</button>
+        <button class="nav-btn" data-tab="matriculas">Matrículas</button>
+        <button class="nav-btn" data-tab="calificaciones">Notas</button>
+        <button class="nav-btn" data-tab="error404">Prueba 404</button>
       </nav>
     </div>
   </header>
 
-  <main class="contenedor">
-    <!-- Barra de respuesta HTTP -->
-    <div id="alerta-http" class="alerta alerta-info" hidden></div>
+  <main class="wrapper">
+    <div id="estado-http" class="mensaje" hidden></div>
 
-    <!-- SECCIÓN 1: APRENDICES -->
-    <section id="seccion-aprendices" class="seccion">
-      <h2>Gestión de Aprendices</h2>
+    <!-- Aprendices -->
+    <section id="tab-aprendices" class="panel">
+      <h2>Aprendices</h2>
 
-      <div class="bloque">
-        <h3>Registrar nuevo aprendiz</h3>
-        <form id="form-aprendiz" class="formulario">
-          <div class="campo">
+      <div class="caja">
+        <h3>Nuevo aprendiz</h3>
+        <form id="form-aprendiz" class="grid-form">
+          <div>
             <label for="documento">Documento</label>
-            <input type="text" id="documento" name="documento" required placeholder="Ej: 1004567890" />
+            <input type="text" id="documento" name="documento" required />
           </div>
-          <div class="campo">
+          <div>
             <label for="nombres">Nombres</label>
-            <input type="text" id="nombres" name="nombres" required placeholder="Ej: Laura Sofía" />
+            <input type="text" id="nombres" name="nombres" required />
           </div>
-          <div class="campo">
+          <div>
             <label for="apellidos">Apellidos</label>
-            <input type="text" id="apellidos" name="apellidos" required placeholder="Ej: Morales Castro" />
+            <input type="text" id="apellidos" name="apellidos" required />
           </div>
-          <div class="campo">
+          <div>
             <label for="correo">Correo</label>
-            <input type="email" id="correo" name="correo" required placeholder="correo@ejemplo.com" />
+            <input type="email" id="correo" name="correo" required />
           </div>
-          <div class="campo">
+          <div>
             <label for="telefono">Teléfono</label>
-            <input type="tel" id="telefono" name="telefono" required placeholder="3001234567" />
+            <input type="tel" id="telefono" name="telefono" required />
           </div>
-          <div class="campo">
+          <div>
             <label for="fechaNacimiento">Fecha de nacimiento</label>
             <input type="date" id="fechaNacimiento" name="fechaNacimiento" required />
           </div>
-          <div class="campo">
+          <div>
             <label for="ciudad">Ciudad</label>
-            <input type="text" id="ciudad" name="ciudad" required placeholder="Ej: Neiva" />
+            <input type="text" id="ciudad" name="ciudad" required />
           </div>
-          <div class="campo">
+          <div>
             <label for="estado">Estado</label>
             <select id="estado" name="estado">
               <option value="Activo">Activo</option>
               <option value="Inactivo">Inactivo</option>
             </select>
           </div>
-          <div class="acciones-form">
-            <button type="submit" class="btn btn-primario">Guardar aprendiz</button>
-            <button type="reset" class="btn btn-secundario">Limpiar</button>
+          <div class="fila-botones">
+            <button type="submit" class="btn-verde">Guardar</button>
+            <button type="reset" class="btn-gris">Limpiar</button>
           </div>
         </form>
       </div>
 
-      <div class="bloque">
-        <div class="bloque-titulo">
-          <h3>Lista de aprendices</h3>
-          <button id="btn-recargar-aprendices" type="button" class="btn btn-secundario">Recargar</button>
+      <div class="caja">
+        <div class="cabecera-tabla">
+          <h3>Registrados</h3>
+          <button id="btn-refrescar-aprendices" type="button" class="btn-gris">Actualizar</button>
         </div>
-        <div class="tabla-responsive">
+        <div class="scroll-tabla">
           <table>
             <thead>
               <tr>
@@ -89,7 +88,7 @@
                 <th>Acciones</th>
               </tr>
             </thead>
-            <tbody id="tabla-aprendices">
+            <tbody id="lista-aprendices">
               <tr><td colspan="5">Cargando...</td></tr>
             </tbody>
           </table>
@@ -97,47 +96,47 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 2: OFERTA ACADÉMICA -->
-    <section id="seccion-oferta" class="seccion" hidden>
+    <!-- Oferta académica -->
+    <section id="tab-oferta" class="panel" hidden>
       <h2>Oferta Académica</h2>
 
-      <div class="bloque">
-        <div class="bloque-titulo">
-          <h3>Programas de formación</h3>
-          <button id="btn-recargar-oferta" type="button" class="btn btn-secundario">Recargar</button>
+      <div class="caja">
+        <div class="cabecera-tabla">
+          <h3>Programas</h3>
+          <button id="btn-refrescar-oferta" type="button" class="btn-gris">Actualizar</button>
         </div>
-        <div class="tabla-responsive">
+        <div class="scroll-tabla">
           <table>
             <thead>
               <tr>
                 <th>Código</th>
-                <th>Programa</th>
+                <th>Nombre</th>
                 <th>Nivel</th>
                 <th>Duración</th>
                 <th>Estado</th>
               </tr>
             </thead>
-            <tbody id="tabla-programas">
+            <tbody id="lista-programas">
               <tr><td colspan="5">Cargando...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <div class="bloque">
-        <h3>Cursos disponibles</h3>
-        <div class="tabla-responsive">
+      <div class="caja">
+        <h3>Cursos</h3>
+        <div class="scroll-tabla">
           <table>
             <thead>
               <tr>
-                <th>Curso</th>
+                <th>Nombre</th>
                 <th>Descripción</th>
-                <th>Intensidad horaria</th>
+                <th>Horas</th>
                 <th>Instructor</th>
                 <th>Estado</th>
               </tr>
             </thead>
-            <tbody id="tabla-cursos">
+            <tbody id="lista-cursos">
               <tr><td colspan="5">Cargando...</td></tr>
             </tbody>
           </table>
@@ -145,48 +144,48 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 3: MATRÍCULAS -->
-    <section id="seccion-matriculas" class="seccion" hidden>
-      <h2>Proceso de Matrícula</h2>
+    <!-- Matrículas -->
+    <section id="tab-matriculas" class="panel" hidden>
+      <h2>Matrículas</h2>
 
-      <div class="bloque">
-        <h3>Registrar matrícula</h3>
-        <form id="form-matricula" class="formulario">
-          <div class="campo">
-            <label for="select-aprendiz">Aprendiz</label>
-            <select id="select-aprendiz" name="aprendizId" required>
-              <option value="">Cargando aprendices...</option>
+      <div class="caja">
+        <h3>Nueva matrícula</h3>
+        <form id="form-matricula" class="grid-form">
+          <div>
+            <label for="aprendizId">Aprendiz</label>
+            <select id="aprendizId" name="aprendizId" required>
+              <option value="">Cargando...</option>
             </select>
           </div>
-          <div class="campo">
-            <label for="select-curso">Curso</label>
-            <select id="select-curso" name="cursoId" required>
-              <option value="">Cargando cursos...</option>
+          <div>
+            <label for="cursoId">Curso</label>
+            <select id="cursoId" name="cursoId" required>
+              <option value="">Cargando...</option>
             </select>
           </div>
-          <div class="campo">
-            <label for="fechaMatricula">Fecha de matrícula</label>
+          <div>
+            <label for="fechaMatricula">Fecha</label>
             <input type="date" id="fechaMatricula" name="fechaMatricula" required />
           </div>
-          <div class="campo">
+          <div>
             <label for="estadoMatricula">Estado</label>
             <select id="estadoMatricula" name="estado">
               <option value="Matriculado">Matriculado</option>
               <option value="Retirado">Retirado</option>
             </select>
           </div>
-          <div class="acciones-form">
-            <button type="submit" class="btn btn-primario">Registrar matrícula</button>
+          <div class="fila-botones">
+            <button type="submit" class="btn-verde">Matricular</button>
           </div>
         </form>
       </div>
 
-      <div class="bloque">
-        <div class="bloque-titulo">
-          <h3>Matrículas registradas</h3>
-          <button id="btn-recargar-matriculas" type="button" class="btn btn-secundario">Recargar</button>
+      <div class="caja">
+        <div class="cabecera-tabla">
+          <h3>Historial de matrículas</h3>
+          <button id="btn-refrescar-matriculas" type="button" class="btn-gris">Actualizar</button>
         </div>
-        <div class="tabla-responsive">
+        <div class="scroll-tabla">
           <table>
             <thead>
               <tr>
@@ -197,7 +196,7 @@
                 <th>Estado</th>
               </tr>
             </thead>
-            <tbody id="tabla-matriculas">
+            <tbody id="lista-matriculas">
               <tr><td colspan="5">Cargando...</td></tr>
             </tbody>
           </table>
@@ -205,16 +204,17 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 4: CALIFICACIONES -->
-    <section id="seccion-calificaciones" class="seccion" hidden>
-      <h2>Historial de Calificaciones</h2>
+    <!-- Calificaciones -->
+    <section id="tab-calificaciones" class="panel" hidden>
+      <h2>Historial de Notas</h2>
 
-      <div class="bloque">
-        <div class="bloque-titulo">
-          <h3>Notas registradas (las inferiores a 3.0 se resaltan en rojo)</h3>
-          <button id="btn-recargar-notas" type="button" class="btn btn-secundario">Recargar</button>
+      <div class="caja">
+        <div class="cabecera-tabla">
+          <h3>Calificaciones</h3>
+          <button id="btn-refrescar-notas" type="button" class="btn-gris">Actualizar</button>
         </div>
-        <div class="tabla-responsive">
+        <p class="nota-info">Las notas menores a 3.0 aparecen resaltadas en rojo.</p>
+        <div class="scroll-tabla">
           <table>
             <thead>
               <tr>
@@ -226,7 +226,7 @@
                 <th>Fecha</th>
               </tr>
             </thead>
-            <tbody id="tabla-calificaciones">
+            <tbody id="lista-notas">
               <tr><td colspan="6">Cargando...</td></tr>
             </tbody>
           </table>
@@ -234,16 +234,15 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 5: PRUEBA CONTROLADA 404 -->
-    <section id="seccion-pruebas" class="seccion" hidden>
-      <h2>Prueba de Error 404 (Recurso Inexistente)</h2>
+    <!-- Prueba 404 -->
+    <section id="tab-error404" class="panel" hidden>
+      <h2>Buscar por ID (Prueba 404)</h2>
 
-      <div class="bloque">
-        <p>Consulta un ID que no exista en <code>db.json</code> para comprobar el manejo del código <strong>404 Not Found</strong> sin bloquear la aplicación.</p>
-        <form id="form-prueba-404" class="formulario">
-          <div class="campo">
-            <label for="coleccion-prueba">Colección</label>
-            <select id="coleccion-prueba" name="coleccion">
+      <div class="caja">
+        <form id="form-404" class="grid-form">
+          <div>
+            <label for="recurso">Colección</label>
+            <select id="recurso" name="recurso">
               <option value="aprendices">aprendices</option>
               <option value="cursos">cursos</option>
               <option value="programas">programas</option>
@@ -251,15 +250,14 @@
               <option value="calificaciones">calificaciones</option>
             </select>
           </div>
-          <div class="campo">
-            <label for="id-prueba">ID a buscar</label>
-            <input type="text" id="id-prueba" name="id" value="99999" required />
+          <div>
+            <label for="buscarId">ID</label>
+            <input type="text" id="buscarId" name="buscarId" value="999" required />
           </div>
-          <div class="acciones-form">
-            <button type="submit" class="btn btn-peligro">Consultar recurso</button>
+          <div class="fila-botones">
+            <button type="submit" class="btn-rojo">Consultar</button>
           </div>
         </form>
-        <div id="resultado-404" class="alerta" hidden></div>
       </div>
     </section>
   </main>

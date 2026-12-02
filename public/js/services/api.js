@@ -1,111 +1,89 @@
-// Módulo dedicado exclusivamente a las peticiones HTTP hacia json-server
+const URL_BASE = 'http://localhost:3000';
 
-const API_URL = 'http://localhost:3000';
+async function hacerPeticion(endpoint, metodo = 'GET', cuerpo = null) {
+  const config = {
+    method: metodo,
+    headers: { Accept: 'application/json' }
+  };
 
-async function peticion(ruta, opciones = {}) {
-  const metodo = (opciones.method || 'GET').toUpperCase();
-  const headers = { Accept: 'application/json' };
-
-  if (opciones.body) {
-    headers['Content-Type'] = 'application/json';
+  if (cuerpo) {
+    config.headers['Content-Type'] = 'application/json';
+    config.body = JSON.stringify(cuerpo);
   }
 
-  let respuesta;
+  let res;
   try {
-    respuesta = await fetch(`${API_URL}${ruta}`, {
-      ...opciones,
-      method: metodo,
-      headers
-    });
-  } catch (error) {
+    res = await fetch(URL_BASE + endpoint, config);
+  } catch (err) {
     throw {
       status: 0,
-      statusText: 'Sin conexión',
-      metodo,
-      ruta,
-      mensaje: 'No se pudo conectar con json-server en http://localhost:3000'
+      statusText: 'Error de red',
+      mensaje: 'No hay conexión con json-server en el puerto 3000'
     };
   }
 
-  let datos = null;
-  const tipo = respuesta.headers.get('content-type') || '';
-  if (tipo.includes('application/json')) {
-    datos = await respuesta.json();
+  let data = null;
+  const contentType = res.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
+    data = await res.json();
   }
 
-  if (!respuesta.ok) {
+  if (!res.ok) {
     throw {
-      status: respuesta.status,
-      statusText: respuesta.statusText || 'Error',
-      metodo,
-      ruta,
-      mensaje:
-        respuesta.status === 404
-          ? `Recurso no encontrado en ${ruta}`
-          : `Error al ejecutar ${metodo} ${ruta}`
+      status: res.status,
+      statusText: res.statusText || 'Error',
+      endpoint,
+      mensaje: res.status === 404 ? `No se encontró el recurso ${endpoint}` : `Error en ${metodo} ${endpoint}`
     };
   }
 
   return {
-    status: respuesta.status,
-    statusText: respuesta.statusText || 'OK',
-    metodo,
-    ruta,
-    datos
+    status: res.status,
+    statusText: res.statusText || 'OK',
+    data
   };
 }
 
-export function obtenerAprendices() {
-  return peticion('/aprendices');
+export function getAprendices() {
+  return hacerPeticion('/aprendices');
 }
 
-export function crearAprendiz(aprendiz) {
-  return peticion('/aprendices', {
-    method: 'POST',
-    body: JSON.stringify(aprendiz)
-  });
+export function postAprendiz(aprendiz) {
+  return hacerPeticion('/aprendices', 'POST', aprendiz);
 }
 
-export function actualizarEstadoAprendiz(id, estado) {
-  return peticion(`/aprendices/${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    body: JSON.stringify({ estado })
-  });
+export function patchEstadoAprendiz(id, estado) {
+  return hacerPeticion(`/aprendices/${id}`, 'PATCH', { estado });
 }
 
-export function eliminarAprendiz(id) {
-  return peticion(`/aprendices/${encodeURIComponent(id)}`, {
-    method: 'DELETE'
-  });
+export function deleteAprendiz(id) {
+  return hacerPeticion(`/aprendices/${id}`, 'DELETE');
 }
 
-export function obtenerProgramas() {
-  return peticion('/programas');
+export function getProgramas() {
+  return hacerPeticion('/programas');
 }
 
-export function obtenerCursos() {
-  return peticion('/cursos');
+export function getCursos() {
+  return hacerPeticion('/cursos');
 }
 
-export function obtenerInstructores() {
-  return peticion('/instructores');
+export function getInstructores() {
+  return hacerPeticion('/instructores');
 }
 
-export function obtenerMatriculas() {
-  return peticion('/matriculas');
+export function getMatriculas() {
+  return hacerPeticion('/matriculas');
 }
 
-export function crearMatricula(matricula) {
-  return peticion('/matriculas', {
-    method: 'POST',
-    body: JSON.stringify(matricula)
-  });
+export function postMatricula(matricula) {
+  return hacerPeticion('/matriculas', 'POST', matricula);
 }
 
-export function obtenerCalificaciones() {
-  return peticion('/calificaciones');
+export function getCalificaciones() {
+  return hacerPeticion('/calificaciones');
 }
 
-export function buscarRecursoPorId(coleccion, id) {
-  return peticion(`/${encodeURIComponent(coleccion)}/${encodeURIComponent(id)}`);
+export function getPorId(coleccion, id) {
+  return hacerPeticion(`/${coleccion}/${id}`);
 }

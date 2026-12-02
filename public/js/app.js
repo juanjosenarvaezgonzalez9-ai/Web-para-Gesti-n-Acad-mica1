@@ -1,5 +1,3 @@
-// Controlador principal: coordina eventos, validaciones, servicios HTTP y vista
-
 import * as api from './services/api.js';
 import * as ui from './ui/render.js';
 
@@ -10,188 +8,173 @@ let instructores = [];
 let matriculas = [];
 let calificaciones = [];
 
-function cambiarSeccion(nombre) {
-  document.querySelectorAll('.menu-btn').forEach((btn) => {
-    btn.classList.toggle('activo', btn.dataset.seccion === nombre);
+function activarTab(nombre) {
+  document.querySelectorAll('.nav-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === nombre);
   });
 
-  document.querySelectorAll('.seccion').forEach((sec) => {
-    sec.hidden = sec.id !== `seccion-${nombre}`;
+  document.querySelectorAll('.panel').forEach((panel) => {
+    panel.hidden = panel.id !== `tab-${nombre}`;
   });
 }
 
-function actualizarVistas() {
-  ui.renderizarAprendices(aprendices);
-  ui.renderizarProgramas(programas);
-  ui.renderizarCursos(cursos, instructores);
-  ui.renderizarSelectsMatricula(aprendices, cursos);
-  ui.renderizarMatriculas(matriculas, aprendices, cursos);
-  ui.renderizarCalificaciones(calificaciones, matriculas, aprendices, cursos);
+function refrescarTablas() {
+  ui.pintarAprendices(aprendices);
+  ui.pintarProgramas(programas);
+  ui.pintarCursos(cursos, instructores);
+  ui.llenarSelects(aprendices, cursos);
+  ui.pintarMatriculas(matriculas, aprendices, cursos);
+  ui.pintarNotas(calificaciones, matriculas, aprendices, cursos);
 }
 
-async function cargarDatosIniciales() {
+async function cargarTodo() {
   try {
-    const [resApr, resProg, resCur, resInst, resMat, resCal] = await Promise.all([
-      api.obtenerAprendices(),
-      api.obtenerProgramas(),
-      api.obtenerCursos(),
-      api.obtenerInstructores(),
-      api.obtenerMatriculas(),
-      api.obtenerCalificaciones()
-    ]);
+    const rApr = await api.getAprendices();
+    const rProg = await api.getProgramas();
+    const rCur = await api.getCursos();
+    const rInst = await api.getInstructores();
+    const rMat = await api.getMatriculas();
+    const rCal = await api.getCalificaciones();
 
-    aprendices = resApr.datos;
-    programas = resProg.datos;
-    cursos = resCur.datos;
-    instructores = resInst.datos;
-    matriculas = resMat.datos;
-    calificaciones = resCal.datos;
+    aprendices = rApr.data;
+    programas = rProg.data;
+    cursos = rCur.data;
+    instructores = rInst.data;
+    matriculas = rMat.data;
+    calificaciones = rCal.data;
 
-    actualizarVistas();
-    ui.mostrarMensajeHttp('ok', `${resApr.status} ${resApr.statusText} — Datos cargados correctamente desde json-server.`);
-  } catch (error) {
-    ui.mostrarMensajeHttp('error', `HTTP ${error.status || 0} ${error.statusText || ''} — ${error.mensaje}`);
+    refrescarTablas();
+    ui.mostrarEstado('ok', `${rApr.status} ${rApr.statusText}: Datos cargados desde el servidor.`);
+  } catch (err) {
+    ui.mostrarEstado('error', `${err.status || 0} ${err.statusText || ''}: ${err.mensaje}`);
   }
 }
 
-async function registrarAprendiz(evento) {
-  evento.preventDefault();
-  const form = evento.target;
-  const datos = new FormData(form);
+async function guardarAprendiz(e) {
+  e.preventDefault();
+  const form = e.target;
+  const fd = new FormData(form);
 
-  const nuevoAprendiz = {
-    documento: datos.get('documento').trim(),
-    nombres: datos.get('nombres').trim(),
-    apellidos: datos.get('apellidos').trim(),
-    correo: datos.get('correo').trim(),
-    telefono: datos.get('telefono').trim(),
-    fechaNacimiento: datos.get('fechaNacimiento'),
-    ciudad: datos.get('ciudad').trim(),
-    estado: datos.get('estado')
+  const nuevo = {
+    documento: fd.get('documento').trim(),
+    nombres: fd.get('nombres').trim(),
+    apellidos: fd.get('apellidos').trim(),
+    correo: fd.get('correo').trim(),
+    telefono: fd.get('telefono').trim(),
+    fechaNacimiento: fd.get('fechaNacimiento'),
+    ciudad: fd.get('ciudad').trim(),
+    estado: fd.get('estado')
   };
 
   try {
-    // Verificar que el documento no exista antes de hacer POST
-    const consulta = await api.obtenerAprendices();
-    const yaExiste = consulta.datos.some((a) => String(a.documento) === nuevoAprendiz.documento);
+    const actuales = await api.getAprendices();
+    const repetido = actuales.data.some((a) => String(a.documento) === nuevo.documento);
 
-    if (yaExiste) {
-      ui.mostrarMensajeHttp('error', `El documento ${nuevoAprendiz.documento} ya está registrado. No se envió el POST.`);
+    if (repetido) {
+      ui.mostrarEstado('error', `El documento ${nuevo.documento} ya existe.`);
       return;
     }
 
-    const res = await api.crearAprendiz(nuevoAprendiz);
-    ui.mostrarMensajeHttp('ok', `${res.status} ${res.statusText} — Aprendiz ${nuevoAprendiz.nombres} registrado correctamente.`);
+    const res = await api.postAprendiz(nuevo);
+    ui.mostrarEstado('ok', `${res.status} ${res.statusText}: Aprendiz guardado.`);
     form.reset();
 
-    const listaActualizada = await api.obtenerAprendices();
-    aprendices = listaActualizada.datos;
-    actualizarVistas();
-  } catch (error) {
-    ui.mostrarMensajeHttp('error', `HTTP ${error.status || 0} ${error.statusText || ''} — ${error.mensaje}`);
+    const lista = await api.getAprendices();
+    aprendices = lista.data;
+    refrescarTablas();
+  } catch (err) {
+    ui.mostrarEstado('error', `${err.status || 0} ${err.statusText || ''}: ${err.mensaje}`);
   }
 }
 
-async function manejarAccionesTabla(evento) {
-  const boton = evento.target.closest('button[data-accion]');
-  if (!boton) return;
+async function clickTablaAprendices(e) {
+  const btn = e.target.closest('button[data-accion]');
+  if (!btn) return;
 
-  const { accion, id, estado, nombre } = boton.dataset;
+  const { accion, id, estado, nombre } = btn.dataset;
 
   if (accion === 'estado') {
-    const nuevoEstado = estado === 'Activo' ? 'Inactivo' : 'Activo';
+    const siguiente = estado === 'Activo' ? 'Inactivo' : 'Activo';
     try {
-      const res = await api.actualizarEstadoAprendiz(id, nuevoEstado);
-      ui.mostrarMensajeHttp('ok', `${res.status} ${res.statusText} — Estado actualizado a ${nuevoEstado}.`);
-
-      const listaActualizada = await api.obtenerAprendices();
-      aprendices = listaActualizada.datos;
-      actualizarVistas();
-    } catch (error) {
-      ui.mostrarMensajeHttp('error', `HTTP ${error.status || 0} ${error.statusText || ''} — ${error.mensaje}`);
+      const res = await api.patchEstadoAprendiz(id, siguiente);
+      ui.mostrarEstado('ok', `${res.status} ${res.statusText}: Estado cambiado a ${siguiente}.`);
+      const lista = await api.getAprendices();
+      aprendices = lista.data;
+      refrescarTablas();
+    } catch (err) {
+      ui.mostrarEstado('error', `${err.status || 0} ${err.statusText || ''}: ${err.mensaje}`);
     }
   }
 
-  if (accion === 'eliminar') {
-    const confirmado = window.confirm(`¿Seguro que deseas eliminar al aprendiz ${nombre}?`);
-    if (!confirmado) return;
-
+  if (accion === 'borrar') {
+    if (!confirm(`¿Eliminar a ${nombre}?`)) return;
     try {
-      const res = await api.eliminarAprendiz(id);
-      ui.mostrarMensajeHttp('ok', `${res.status} ${res.statusText} — Aprendiz eliminado de db.json.`);
-
-      const listaActualizada = await api.obtenerAprendices();
-      aprendices = listaActualizada.datos;
-      actualizarVistas();
-    } catch (error) {
-      ui.mostrarMensajeHttp('error', `HTTP ${error.status || 0} ${error.statusText || ''} — ${error.mensaje}`);
+      const res = await api.deleteAprendiz(id);
+      ui.mostrarEstado('ok', `${res.status} ${res.statusText}: Aprendiz eliminado.`);
+      const lista = await api.getAprendices();
+      aprendices = lista.data;
+      refrescarTablas();
+    } catch (err) {
+      ui.mostrarEstado('error', `${err.status || 0} ${err.statusText || ''}: ${err.mensaje}`);
     }
   }
 }
 
-async function registrarMatricula(evento) {
-  evento.preventDefault();
-  const form = evento.target;
-  const datos = new FormData(form);
+async function guardarMatricula(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
 
-  const nuevaMatricula = {
-    aprendizId: datos.get('aprendizId'),
-    cursoId: datos.get('cursoId'),
-    fechaMatricula: datos.get('fechaMatricula'),
-    estado: datos.get('estado')
+  const matricula = {
+    aprendizId: fd.get('aprendizId'),
+    cursoId: fd.get('cursoId'),
+    fechaMatricula: fd.get('fechaMatricula'),
+    estado: fd.get('estado')
   };
 
   try {
-    const res = await api.crearMatricula(nuevaMatricula);
-    ui.mostrarMensajeHttp('ok', `${res.status} ${res.statusText} — Matrícula registrada correctamente.`);
-
-    const resMat = await api.obtenerMatriculas();
-    matriculas = resMat.datos;
-    actualizarVistas();
-  } catch (error) {
-    ui.mostrarMensajeHttp('error', `HTTP ${error.status || 0} ${error.statusText || ''} — ${error.mensaje}`);
+    const res = await api.postMatricula(matricula);
+    ui.mostrarEstado('ok', `${res.status} ${res.statusText}: Matrícula registrada.`);
+    const lista = await api.getMatriculas();
+    matriculas = lista.data;
+    refrescarTablas();
+  } catch (err) {
+    ui.mostrarEstado('error', `${err.status || 0} ${err.statusText || ''}: ${err.mensaje}`);
   }
 }
 
-async function ejecutarPrueba404(evento) {
-  evento.preventDefault();
-  const datos = new FormData(evento.target);
-  const coleccion = datos.get('coleccion');
-  const id = datos.get('id').trim();
+async function probar404(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const recurso = fd.get('recurso');
+  const id = fd.get('buscarId').trim();
 
   try {
-    const res = await api.buscarRecursoPorId(coleccion, id);
-    ui.mostrarMensajeHttp('ok', `${res.status} ${res.statusText} — Se encontró el recurso ${res.ruta}.`);
-    ui.mostrarResultado404(false, `HTTP ${res.status} ${res.statusText}: el recurso ${res.ruta} existe. Prueba con otro ID como 99999.`);
-  } catch (error) {
-    ui.mostrarMensajeHttp('error', `HTTP ${error.status} ${error.statusText} — ${error.mensaje}`);
-    ui.mostrarResultado404(
-      true,
-      `Error controlado: HTTP ${error.status} ${error.statusText} al consultar GET ${error.ruta}. La aplicación sigue funcionando normalmente.`
-    );
+    const res = await api.getPorId(recurso, id);
+    ui.mostrarEstado('ok', `${res.status} ${res.statusText}: Registro encontrado en /${recurso}/${id}.`);
+  } catch (err) {
+    ui.mostrarEstado('error', `${err.status} ${err.statusText}: ${err.mensaje}`);
   }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Fecha actual por defecto en matrícula
-  const inputFecha = document.getElementById('fechaMatricula');
-  if (inputFecha) {
-    inputFecha.value = new Date().toISOString().slice(0, 10);
+  const fecha = document.getElementById('fechaMatricula');
+  if (fecha) {
+    fecha.value = new Date().toISOString().slice(0, 10);
   }
 
-  document.querySelectorAll('.menu-btn').forEach((btn) => {
-    btn.addEventListener('click', () => cambiarSeccion(btn.dataset.seccion));
+  document.querySelectorAll('.nav-btn').forEach((btn) => {
+    btn.addEventListener('click', () => activarTab(btn.dataset.tab));
   });
 
-  document.getElementById('form-aprendiz').addEventListener('submit', registrarAprendiz);
-  document.getElementById('tabla-aprendices').addEventListener('click', manejarAccionesTabla);
-  document.getElementById('form-matricula').addEventListener('submit', registrarMatricula);
-  document.getElementById('form-prueba-404').addEventListener('submit', ejecutarPrueba404);
+  document.getElementById('form-aprendiz').addEventListener('submit', guardarAprendiz);
+  document.getElementById('lista-aprendices').addEventListener('click', clickTablaAprendices);
+  document.getElementById('form-matricula').addEventListener('submit', guardarMatricula);
+  document.getElementById('form-404').addEventListener('submit', probar404);
 
-  document.getElementById('btn-recargar-aprendices').addEventListener('click', cargarDatosIniciales);
-  document.getElementById('btn-recargar-oferta').addEventListener('click', cargarDatosIniciales);
-  document.getElementById('btn-recargar-matriculas').addEventListener('click', cargarDatosIniciales);
-  document.getElementById('btn-recargar-notas').addEventListener('click', cargarDatosIniciales);
+  document.getElementById('btn-refrescar-aprendices').addEventListener('click', cargarTodo);
+  document.getElementById('btn-refrescar-oferta').addEventListener('click', cargarTodo);
+  document.getElementById('btn-refrescar-matriculas').addEventListener('click', cargarTodo);
+  document.getElementById('btn-refrescar-notas').addEventListener('click', cargarTodo);
 
-  cargarDatosIniciales();
+  cargarTodo();
 });
