@@ -1,0 +1,15 @@
+# Dependencias de Node.js
+node_modules/
+
+# Logs y archivos temporales
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+
+# Variables de entorno
+.env
+.env.local
+
+# Material de referencia local no perteneciente al proyecto
+RECURSOS/
