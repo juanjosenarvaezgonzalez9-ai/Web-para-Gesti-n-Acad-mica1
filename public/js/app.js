@@ -217,8 +217,8 @@ async function onSubmitAprendiz(event) {
   submitBtn.disabled = true;
 
   try {
-    // Validación previa contra el servidor para evitar documentos duplicados antes del POST
-    const checkRes = await api.getAprendizByDocumento(nuevoAprendiz.documento);
+    // Validación previa contra el servidor (GET /aprendices) para evitar documentos duplicados antes del POST
+    const checkRes = await api.getAprendices();
     recordHttpEvent({
       ...checkRes,
       detail: `Validación de documento único (${nuevoAprendiz.documento})`
