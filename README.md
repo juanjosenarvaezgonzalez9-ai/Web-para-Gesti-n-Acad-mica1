@@ -38,7 +38,11 @@ Aplicación web hecha con HTML, CSS y JavaScript que consume una API REST local 
 
 ## Evidencias
 
-Agregar aquí las capturas de pantalla mostrando la aplicación en el navegador junto con la consola de `json-server`:
+### Gestión de Aprendices (`200 OK`)
+![Gestión de Aprendices](docs/evidencias/aprendices.png)
 
-- `docs/evidencias/cliente-servidor.png`
-- `docs/evidencias/prueba-404.png`
+### Historial de Notas (resaltado `< 3.0`)
+![Historial de Notas](docs/evidencias/calificaciones.png)
+
+### Prueba controlada de error `404 Not Found`
+![Prueba 404 Not Found](docs/evidencias/prueba-404.png)
