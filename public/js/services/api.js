@@ -1,193 +1,111 @@
-/**
- * Capa de Comunicación con el Servidor (Servicios HTTP)
- * Responsabilidad única: encapsular todas las peticiones fetch hacia json-server,
- * normalizar respuestas, medir latencia y capturar códigos de estado HTTP.
- */
+// Módulo dedicado exclusivamente a las peticiones HTTP hacia json-server
 
-export const API_BASE_URL = 'http://localhost:3000';
+const API_URL = 'http://localhost:3000';
 
-const HTTP_STATUS_LABELS = {
-  200: 'OK',
-  201: 'Created',
-  204: 'No Content',
-  400: 'Bad Request',
-  404: 'Not Found',
-  409: 'Conflict',
-  500: 'Internal Server Error'
-};
+async function peticion(ruta, opciones = {}) {
+  const metodo = (opciones.method || 'GET').toUpperCase();
+  const headers = { Accept: 'application/json' };
 
-/**
- * Error estructurado para fallos HTTP o de red.
- */
-export class ApiError extends Error {
-  constructor({ message, status, statusText, method, endpoint, durationMs }) {
-    super(message);
-    this.name = 'ApiError';
-    this.status = status;
-    this.statusText = statusText;
-    this.method = method;
-    this.endpoint = endpoint;
-    this.durationMs = durationMs;
-    this.timestamp = new Date().toLocaleTimeString('es-CO', { hour12: false });
+  if (opciones.body) {
+    headers['Content-Type'] = 'application/json';
   }
-}
 
-/**
- * Función genérica para ejecutar peticiones HTTP con fetch.
- * @param {string} endpoint Ruta relativa del recurso (ej. "/aprendices")
- * @param {RequestInit} options Opciones de fetch
- * @returns {Promise<{ok: boolean, status: number, statusText: string, method: string, endpoint: string, data: any, durationMs: number, timestamp: string}>}
- */
-async function httpRequest(endpoint, options = {}) {
-  const method = (options.method || 'GET').toUpperCase();
-  const url = `${API_BASE_URL}${endpoint}`;
-  const startTime = performance.now();
-
-  const headers = {
-    Accept: 'application/json',
-    ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-    ...(options.headers || {})
-  };
-
-  let response;
+  let respuesta;
   try {
-    response = await fetch(url, {
-      ...options,
-      method,
+    respuesta = await fetch(`${API_URL}${ruta}`, {
+      ...opciones,
+      method: metodo,
       headers
     });
-  } catch (networkError) {
-    const durationMs = Math.round(performance.now() - startTime);
-    throw new ApiError({
-      message: 'No se pudo conectar con el servidor json-server en http://localhost:3000. Verifica que esté ejecutándose.',
+  } catch (error) {
+    throw {
       status: 0,
-      statusText: 'Network Error',
-      method,
-      endpoint,
-      durationMs
-    });
+      statusText: 'Sin conexión',
+      metodo,
+      ruta,
+      mensaje: 'No se pudo conectar con json-server en http://localhost:3000'
+    };
   }
 
-  const durationMs = Math.round(performance.now() - startTime);
-  const statusText = response.statusText || HTTP_STATUS_LABELS[response.status] || 'Unknown';
-  const timestamp = new Date().toLocaleTimeString('es-CO', { hour12: false });
-
-  let data = null;
-  const contentType = response.headers.get('content-type') || '';
-  if (contentType.includes('application/json')) {
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
-    }
+  let datos = null;
+  const tipo = respuesta.headers.get('content-type') || '';
+  if (tipo.includes('application/json')) {
+    datos = await respuesta.json();
   }
 
-  if (!response.ok) {
-    const friendlyMessage =
-      response.status === 404
-        ? `Recurso no encontrado en ${endpoint} (HTTP 404 Not Found).`
-        : `La petición ${method} ${endpoint} falló con código ${response.status} ${statusText}.`;
-
-    throw new ApiError({
-      message: friendlyMessage,
-      status: response.status,
-      statusText,
-      method,
-      endpoint,
-      durationMs
-    });
+  if (!respuesta.ok) {
+    throw {
+      status: respuesta.status,
+      statusText: respuesta.statusText || 'Error',
+      metodo,
+      ruta,
+      mensaje:
+        respuesta.status === 404
+          ? `Recurso no encontrado en ${ruta}`
+          : `Error al ejecutar ${metodo} ${ruta}`
+    };
   }
 
   return {
-    ok: true,
-    status: response.status,
-    statusText,
-    method,
-    endpoint,
-    data,
-    durationMs,
-    timestamp
+    status: respuesta.status,
+    statusText: respuesta.statusText || 'OK',
+    metodo,
+    ruta,
+    datos
   };
 }
 
-/* ============================
- *  Servicios de Aprendices
- * ============================ */
-
-export function getAprendices() {
-  return httpRequest('/aprendices', { method: 'GET' });
+export function obtenerAprendices() {
+  return peticion('/aprendices');
 }
 
-export function getAprendizByDocumento(documento) {
-  const query = encodeURIComponent(documento.trim());
-  return httpRequest(`/aprendices?documento=${query}`, { method: 'GET' });
-}
-
-export function createAprendiz(aprendiz) {
-  return httpRequest('/aprendices', {
+export function crearAprendiz(aprendiz) {
+  return peticion('/aprendices', {
     method: 'POST',
     body: JSON.stringify(aprendiz)
   });
 }
 
-export function updateAprendizEstado(id, nuevoEstado) {
-  return httpRequest(`/aprendices/${encodeURIComponent(id)}`, {
+export function actualizarEstadoAprendiz(id, estado) {
+  return peticion(`/aprendices/${encodeURIComponent(id)}`, {
     method: 'PATCH',
-    body: JSON.stringify({ estado: nuevoEstado })
+    body: JSON.stringify({ estado })
   });
 }
 
-export function deleteAprendiz(id) {
-  return httpRequest(`/aprendices/${encodeURIComponent(id)}`, {
+export function eliminarAprendiz(id) {
+  return peticion(`/aprendices/${encodeURIComponent(id)}`, {
     method: 'DELETE'
   });
 }
 
-/* ============================
- *  Servicios de Oferta Académica
- * ============================ */
-
-export function getProgramas() {
-  return httpRequest('/programas', { method: 'GET' });
+export function obtenerProgramas() {
+  return peticion('/programas');
 }
 
-export function getCursos() {
-  return httpRequest('/cursos', { method: 'GET' });
+export function obtenerCursos() {
+  return peticion('/cursos');
 }
 
-export function getInstructores() {
-  return httpRequest('/instructores', { method: 'GET' });
+export function obtenerInstructores() {
+  return peticion('/instructores');
 }
 
-/* ============================
- *  Servicios de Matrículas
- * ============================ */
-
-export function getMatriculas() {
-  return httpRequest('/matriculas', { method: 'GET' });
+export function obtenerMatriculas() {
+  return peticion('/matriculas');
 }
 
-export function createMatricula(matricula) {
-  return httpRequest('/matriculas', {
+export function crearMatricula(matricula) {
+  return peticion('/matriculas', {
     method: 'POST',
     body: JSON.stringify(matricula)
   });
 }
 
-/* ============================
- *  Servicios de Calificaciones
- * ============================ */
-
-export function getCalificaciones() {
-  return httpRequest('/calificaciones', { method: 'GET' });
+export function obtenerCalificaciones() {
+  return peticion('/calificaciones');
 }
 
-/* ============================
- *  Prueba controlada de Error 404
- * ============================ */
-
-export function consultarRecursoPorId(coleccion, id) {
-  return httpRequest(`/${encodeURIComponent(coleccion)}/${encodeURIComponent(id)}`, {
-    method: 'GET'
-  });
+export function buscarRecursoPorId(coleccion, id) {
+  return peticion(`/${encodeURIComponent(coleccion)}/${encodeURIComponent(id)}`);
 }
