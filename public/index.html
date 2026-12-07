@@ -28,7 +28,7 @@
       <h2>Aprendices</h2>
 
       <div class="caja">
-        <h3>Nuevo aprendiz</h3>
+        <h3 id="titulo-form-aprendiz">Nuevo aprendiz</h3>
         <form id="form-aprendiz" class="grid-form">
           <div>
             <label for="documento">Documento</label>
@@ -66,7 +66,8 @@
             </select>
           </div>
           <div class="fila-botones">
-            <button type="submit" class="btn-verde">Guardar</button>
+            <button type="submit" id="btn-guardar-aprendiz" class="btn-verde">Guardar</button>
+            <button type="button" id="btn-cancelar-edicion" class="btn-gris" hidden>Cancelar edición</button>
             <button type="reset" class="btn-gris">Limpiar</button>
           </div>
         </form>
@@ -75,7 +76,17 @@
       <div class="caja">
         <div class="cabecera-tabla">
           <h3>Registrados</h3>
-          <button id="btn-refrescar-aprendices" type="button" class="btn-gris">Actualizar</button>
+          <div class="acciones-tabla">
+            <span id="total-aprendices" class="contador">0 registros</span>
+            <button id="btn-refrescar-aprendices" type="button" class="btn-gris">Actualizar</button>
+          </div>
+        </div>
+        <div class="barra-busqueda">
+          <input
+            type="search"
+            id="buscar-aprendiz"
+            placeholder="Buscar por documento, nombre, correo, ciudad o estado..."
+          />
         </div>
         <div class="scroll-tabla">
           <table>

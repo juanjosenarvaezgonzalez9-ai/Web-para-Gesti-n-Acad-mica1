@@ -32,6 +32,13 @@ export function crearAprendiz(aprendiz) {
   });
 }
 
+export function actualizarAprendiz(id, aprendiz) {
+  return consultar(`/aprendices/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(aprendiz)
+  });
+}
+
 export function cambiarEstadoAprendiz(id, estado) {
   return consultar(`/aprendices/${id}`, {
     method: 'PATCH',

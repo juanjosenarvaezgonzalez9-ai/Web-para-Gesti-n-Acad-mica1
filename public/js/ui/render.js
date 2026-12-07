@@ -1,3 +1,13 @@
+function escaparHtml(valor) {
+  if (valor === null || valor === undefined) return '';
+  return String(valor)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function mostrarMensaje(texto, esError = false) {
   const div = document.getElementById('estado-http');
   div.hidden = false;
@@ -5,11 +15,23 @@ export function mostrarMensaje(texto, esError = false) {
   div.textContent = texto;
 }
 
-export function mostrarAprendices(aprendices) {
+export function mostrarAprendices(aprendices, totalGeneral = aprendices.length) {
   const tbody = document.getElementById('lista-aprendices');
+  const contador = document.getElementById('total-aprendices');
+
+  if (contador) {
+    if (aprendices.length === totalGeneral) {
+      contador.textContent = `${totalGeneral} ${totalGeneral === 1 ? 'registro' : 'registros'}`;
+    } else {
+      contador.textContent = `${aprendices.length} de ${totalGeneral} registros`;
+    }
+  }
 
   if (aprendices.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5">No hay aprendices registrados.</td></tr>';
+    const mensajeVacio = totalGeneral === 0
+      ? 'No hay aprendices registrados.'
+      : 'No se encontraron aprendices con ese criterio de búsqueda.';
+    tbody.innerHTML = `<tr><td colspan="5">${mensajeVacio}</td></tr>`;
     return;
   }
 
@@ -20,15 +42,18 @@ export function mostrarAprendices(aprendices) {
 
     html += `
       <tr>
-        <td>${a.documento}</td>
-        <td>${nombre}</td>
-        <td>${a.ciudad}</td>
-        <td><span class="${activo ? 'tag-activo' : 'tag-inactivo'}">${a.estado}</span></td>
+        <td>${escaparHtml(a.documento)}</td>
+        <td>${escaparHtml(nombre)}</td>
+        <td>${escaparHtml(a.ciudad)}</td>
+        <td><span class="${activo ? 'tag-activo' : 'tag-inactivo'}">${escaparHtml(a.estado)}</span></td>
         <td>
-          <button type="button" class="btn-gris btn-sm" data-accion="estado" data-id="${a.id}" data-estado="${a.estado}">
+          <button type="button" class="btn-azul btn-sm" data-accion="editar" data-id="${escaparHtml(a.id)}">
+            Editar
+          </button>
+          <button type="button" class="btn-gris btn-sm" data-accion="estado" data-id="${escaparHtml(a.id)}" data-estado="${escaparHtml(a.estado)}">
             ${activo ? 'Inactivar' : 'Activar'}
           </button>
-          <button type="button" class="btn-rojo btn-sm" data-accion="borrar" data-id="${a.id}" data-nombre="${nombre}">
+          <button type="button" class="btn-rojo btn-sm" data-accion="borrar" data-id="${escaparHtml(a.id)}" data-nombre="${escaparHtml(nombre)}">
             Eliminar
           </button>
         </td>

@@ -1,6 +1,7 @@
 import {
   getAprendices,
   crearAprendiz,
+  actualizarAprendiz,
   cambiarEstadoAprendiz,
   borrarAprendiz,
   getProgramas,
@@ -28,6 +29,51 @@ let cursos = [];
 let instructores = [];
 let matriculas = [];
 let calificaciones = [];
+let editandoAprendizId = null;
+let filtroAprendices = '';
+
+function filtrarAprendices() {
+  const texto = filtroAprendices.trim().toLowerCase();
+  if (!texto) return aprendices;
+
+  return aprendices.filter((a) => {
+    const campos = [
+      a.documento,
+      a.nombres,
+      a.apellidos,
+      `${a.nombres} ${a.apellidos}`,
+      a.correo,
+      a.telefono,
+      a.ciudad,
+      a.estado
+    ];
+    return campos.some((c) => String(c || '').toLowerCase().includes(texto));
+  });
+}
+
+function salirModoEdicion() {
+  editandoAprendizId = null;
+  document.getElementById('titulo-form-aprendiz').textContent = 'Nuevo aprendiz';
+  document.getElementById('btn-guardar-aprendiz').textContent = 'Guardar';
+  document.getElementById('btn-cancelar-edicion').hidden = true;
+}
+
+function cargarAprendizEnFormulario(aprendiz) {
+  editandoAprendizId = aprendiz.id;
+  document.getElementById('documento').value = aprendiz.documento || '';
+  document.getElementById('nombres').value = aprendiz.nombres || '';
+  document.getElementById('apellidos').value = aprendiz.apellidos || '';
+  document.getElementById('correo').value = aprendiz.correo || '';
+  document.getElementById('telefono').value = aprendiz.telefono || '';
+  document.getElementById('fechaNacimiento').value = aprendiz.fechaNacimiento || '';
+  document.getElementById('ciudad').value = aprendiz.ciudad || '';
+  document.getElementById('estado').value = aprendiz.estado || 'Activo';
+
+  document.getElementById('titulo-form-aprendiz').textContent = `Editar aprendiz #${aprendiz.id}`;
+  document.getElementById('btn-guardar-aprendiz').textContent = 'Actualizar';
+  document.getElementById('btn-cancelar-edicion').hidden = false;
+  document.getElementById('form-aprendiz').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 
 function cambiarTab(nombre) {
   const botones = document.querySelectorAll('.nav-btn');
@@ -46,7 +92,7 @@ function cambiarTab(nombre) {
 }
 
 function actualizarPantalla() {
-  mostrarAprendices(aprendices);
+  mostrarAprendices(filtrarAprendices(), aprendices.length);
   mostrarProgramas(programas);
   mostrarCursos(cursos, instructores);
   cargarSelectsMatricula(aprendices, cursos);
@@ -95,16 +141,25 @@ async function onGuardarAprendiz(e) {
 
   try {
     const consulta = await getAprendices();
-    const existe = consulta.data.some((a) => String(a.documento) === aprendiz.documento);
+    const existe = consulta.data.some(
+      (a) => String(a.documento) === aprendiz.documento && String(a.id) !== String(editandoAprendizId)
+    );
 
     if (existe) {
       mostrarMensaje(`El documento ${aprendiz.documento} ya está registrado.`, true);
       return;
     }
 
-    const res = await crearAprendiz(aprendiz);
-    mostrarMensaje(`${res.status} ${res.statusText}: Aprendiz registrado.`);
-    form.reset();
+    if (editandoAprendizId !== null) {
+      const res = await actualizarAprendiz(editandoAprendizId, aprendiz);
+      mostrarMensaje(`${res.status} ${res.statusText}: Aprendiz actualizado.`);
+      salirModoEdicion();
+      form.reset();
+    } else {
+      const res = await crearAprendiz(aprendiz);
+      mostrarMensaje(`${res.status} ${res.statusText}: Aprendiz registrado.`);
+      form.reset();
+    }
 
     const lista = await getAprendices();
     aprendices = lista.data;
@@ -121,6 +176,14 @@ async function onClickAprendices(e) {
 
   const accion = boton.dataset.accion;
   const id = boton.dataset.id;
+
+  if (accion === 'editar') {
+    const aprendiz = aprendices.find((a) => String(a.id) === String(id));
+    if (aprendiz) {
+      cargarAprendizEnFormulario(aprendiz);
+    }
+    return;
+  }
 
   if (accion === 'estado') {
     const nuevoEstado = boton.dataset.estado === 'Activo' ? 'Inactivo' : 'Activo';
@@ -143,6 +206,11 @@ async function onClickAprendices(e) {
     try {
       const res = await borrarAprendiz(id);
       mostrarMensaje(`${res.status} ${res.statusText}: Aprendiz eliminado.`);
+
+      if (String(editandoAprendizId) === String(id)) {
+        salirModoEdicion();
+        document.getElementById('form-aprendiz').reset();
+      }
 
       const lista = await getAprendices();
       aprendices = lista.data;
@@ -196,7 +264,20 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => cambiarTab(btn.dataset.tab));
   });
 
-  document.getElementById('form-aprendiz').addEventListener('submit', onGuardarAprendiz);
+  const formAprendiz = document.getElementById('form-aprendiz');
+  formAprendiz.addEventListener('submit', onGuardarAprendiz);
+  formAprendiz.addEventListener('reset', salirModoEdicion);
+
+  document.getElementById('btn-cancelar-edicion').addEventListener('click', () => {
+    salirModoEdicion();
+    formAprendiz.reset();
+  });
+
+  document.getElementById('buscar-aprendiz').addEventListener('input', (e) => {
+    filtroAprendices = e.target.value;
+    mostrarAprendices(filtrarAprendices(), aprendices.length);
+  });
+
   document.getElementById('lista-aprendices').addEventListener('click', onClickAprendices);
   document.getElementById('form-matricula').addEventListener('submit', onGuardarMatricula);
   document.getElementById('form-404').addEventListener('submit', onProbar404);
