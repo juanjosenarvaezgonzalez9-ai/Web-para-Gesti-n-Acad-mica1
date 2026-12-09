@@ -39,13 +39,13 @@ Aplicación web hecha con HTML, CSS y JavaScript que consume una API REST local 
 ## Evidencias
 
 ### Gestión de Aprendices (`200 OK`)
-![Gestión de Aprendices](docs/evidencias/aprendices.png?v=2)
+![Gestión de Aprendices](docs/evidencias/aprendices.png?v=3)
 
 ### Historial de Notas (resaltado `< 3.0`)
-![Historial de Notas](docs/evidencias/calificaciones.png?v=2)
+![Historial de Notas](docs/evidencias/calificaciones.png?v=3)
 
 ### Prueba controlada de error `404 Not Found`
-![Prueba 404 Not Found](docs/evidencias/prueba-404.png?v=2)
+![Prueba 404 Not Found](docs/evidencias/prueba-404.png?v=3)
 
 ---
 
