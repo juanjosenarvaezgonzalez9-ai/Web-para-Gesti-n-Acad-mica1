@@ -7,20 +7,22 @@
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <header>
-    <div class="wrapper header-bar">
-      <h1>Gestión Académica</h1>
-      <nav>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h1>Gestión Académica</h1>
+        <span class="sidebar-sub">Panel estudiantil</span>
+      </div>
+      <nav class="sidebar-nav">
         <button class="nav-btn active" data-tab="aprendices">Aprendices</button>
         <button class="nav-btn" data-tab="oferta">Oferta</button>
         <button class="nav-btn" data-tab="matriculas">Matrículas</button>
         <button class="nav-btn" data-tab="calificaciones">Notas</button>
         <button class="nav-btn" data-tab="error404">Prueba 404</button>
       </nav>
-    </div>
-  </header>
+    </aside>
 
-  <main class="wrapper">
+    <main class="contenido">
     <div id="estado-http" class="mensaje" hidden></div>
 
     <!-- Aprendices -->
@@ -272,6 +274,7 @@
       </div>
     </section>
   </main>
+  </div>
 
   <script type="module" src="./js/app.js"></script>
 </body>

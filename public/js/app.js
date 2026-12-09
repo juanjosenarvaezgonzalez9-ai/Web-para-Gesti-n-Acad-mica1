@@ -89,6 +89,11 @@ function cambiarTab(nombre) {
   for (const p of paneles) {
     p.hidden = p.id !== `tab-${nombre}`;
   }
+
+  const estadoHttp = document.getElementById('estado-http');
+  if (estadoHttp) {
+    estadoHttp.hidden = true;
+  }
 }
 
 function actualizarPantalla() {
@@ -230,6 +235,23 @@ async function onGuardarMatricula(e) {
     fechaMatricula: document.getElementById('fechaMatricula').value,
     estado: document.getElementById('estadoMatricula').value
   };
+
+  const aprendizSel = aprendices.find((a) => String(a.id) === String(matricula.aprendizId));
+  if (aprendizSel && aprendizSel.estado !== 'Activo') {
+    mostrarMensaje('No se puede matricular a un aprendiz en estado Inactivo.', true);
+    return;
+  }
+
+  const yaMatriculado = matriculas.some(
+    (m) =>
+      String(m.aprendizId) === String(matricula.aprendizId) &&
+      String(m.cursoId) === String(matricula.cursoId) &&
+      m.estado === 'Matriculado'
+  );
+  if (yaMatriculado && matricula.estado === 'Matriculado') {
+    mostrarMensaje('El aprendiz ya tiene una matrícula activa en este curso.', true);
+    return;
+  }
 
   try {
     const res = await crearMatricula(matricula);
